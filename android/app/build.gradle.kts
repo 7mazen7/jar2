@@ -20,12 +20,17 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    sourceSets {
-        getByName("main") {
-            // Python engines are shared with the desktop tools: one copy of the code.
-            python.srcDirs("../../solver", "../../vision")
-        }
-    }
+}
+
+// Python engines are shared with the desktop tools: copy them into the
+// folder Chaquopy reads (app/src/main/python) before every build.
+val syncPython by tasks.registering(Sync::class) {
+    from("../../solver") { exclude("**/__pycache__/**") }
+    from("../../vision") { exclude("**/__pycache__/**") }
+    into("src/main/python")
+}
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn(syncPython)
 }
 
 chaquopy {
@@ -37,3 +42,4 @@ chaquopy {
         }
     }
 }
+        
