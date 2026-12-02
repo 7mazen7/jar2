@@ -23,10 +23,15 @@ jobs:
         working-directory: android
         run: |
           set +e
-          gradle assembleDebug --console=plain > build.log 2>&1
-          code=$?
-          echo "===== ERROR SUMMARY ====="
-          grep -n -B2 -A15 "What went wrong" build.log | head -60
+          for i in 1 2 3; do
+            echo "=== Attempt $i ==="
+            gradle assembleDebug --console=plain > build.log 2>&1
+            code=$?
+            if [ $code -eq 0 ]; then break; fi
+            echo "===== ERROR SUMMARY (attempt $i) ====="
+            grep -n -B2 -A15 "What went wrong" build.log | head -60
+            sleep 30
+          done
           exit $code
       - uses: actions/upload-artifact@v4
         if: always()
