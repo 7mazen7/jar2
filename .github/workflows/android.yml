@@ -23,15 +23,14 @@ jobs:
         working-directory: android
         run: |
           set +e
-          for i in 1 2 3; do
-            echo "=== Attempt $i ==="
-            gradle assembleDebug --console=plain > build.log 2>&1
-            code=$?
-            if [ $code -eq 0 ]; then break; fi
-            echo "===== ERROR SUMMARY (attempt $i) ====="
-            grep -n -B2 -A15 "What went wrong" build.log | head -60
-            sleep 30
-          done
+          gradle assembleDebug --console=plain > build.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "===== PIP ERRORS ====="
+            grep -n -i "ERROR:\|No matching distribution\|Could not find a version\|from versions" build.log | head -30
+            echo "===== WHAT WENT WRONG ====="
+            grep -n -A6 "What went wrong" build.log | head -20
+          fi
           exit $code
       - uses: actions/upload-artifact@v4
         if: always()
