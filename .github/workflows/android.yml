@@ -21,7 +21,18 @@ jobs:
           gradle-version: '8.7'
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug --stacktrace
+        run: |
+          set +e
+          gradle assembleDebug --console=plain > build.log 2>&1
+          code=$?
+          echo "===== ERROR SUMMARY ====="
+          grep -n -B2 -A15 "What went wrong" build.log | head -60
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: android/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: SolHelper-debug-apk
